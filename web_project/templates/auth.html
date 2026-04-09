@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <!-- Форма входа -->
+    <div class="col-md-6">
+        <h1>Вход</h1>
+        <form action="" method="post">
+            {{ login_form.hidden_tag() }}
+            <p>
+                {{ login_form.email.label }}<br>
+                {{ login_form.email(class="form-control", type="email") }}<br>
+                {% for error in login_form.email.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </p>
+            <p>
+                {{ login_form.password.label }}<br>
+                {{ login_form.password(class="form-control", type="password") }}<br>
+                {% for error in login_form.password.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </p>
+            <p>{{ login_form.remember_me() }} {{ login_form.remember_me.label }}</p>
+            <p>
+                <button type="submit" name="login_submit" class="btn btn-primary">Войти</button>
+            </p>
+            {% if login_error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ login_error }}
+                </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Форма регистрации -->
+    <div class="col-md-6">
+        <h1>Регистрация</h1>
+        <form action="" method="post">
+            {{ register_form.hidden_tag() }}
+            <p>
+                {{ register_form.email.label }}<br>
+                {{ register_form.email(class="form-control", type="email") }}<br>
+                {% for error in register_form.email.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </p>
+            <p>
+                {{ register_form.name.label }}<br>
+                {{ register_form.name(class="form-control") }}<br>
+                {% for error in register_form.name.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </p>
+            <p>
+                {{ register_form.password.label }}<br>
+                {{ register_form.password(class="form-control", type="password") }}<br>
+                {% for error in register_form.password.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </p>
+            <p>
+                {{ register_form.password_again.label }}<br>
+                {{ register_form.password_again(class="form-control", type="password") }}<br>
+                {% for error in register_form.password_again.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </p>
+            <p>
+                <button type="submit" name="register_submit" class="btn btn-success">Зарегистрироваться</button>
+            </p>
+            {% if register_error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ register_error }}
+                </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

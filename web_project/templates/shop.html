@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .shop-container {
+        display: flex;
+        gap: 30px;
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .side-panel {
+        width: 280px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+    }
+
+    .culinary-btn, .gardening-btn {
+        color: white;
+        text-align: center;
+        padding: 40px 20px;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        margin-bottom: 30px;
+    }
+
+    .culinary-btn {
+        background: #8B4513;
+    }
+
+    .culinary-btn:hover {
+        background: #A0522D;
+        transform: scale(1.02);
+    }
+
+    .gardening-btn {
+        background: #2E7D32;
+    }
+
+    .gardening-btn:hover {
+        background: #388E3C;
+        transform: scale(1.02);
+    }
+
+    .culinary-btn h2, .gardening-btn h2 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .culinary-btn p, .gardening-btn p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .content-area {
+        flex-grow: 1;
+        display: none;
+    }
+
+    .content-area.active {
+        display: block;
+    }
+
+    .products-grid, .recipes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .product-card, .recipe-card {
+        background: white;
+        border-radius: 15px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .product-card h3, .recipe-card h3 {
+        color: #333;
+        margin: 10px 0;
+    }
+
+    .price {
+        color: #2E7D32;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .quantity-input {
+        width: 80px;
+        padding: 8px;
+        margin: 10px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    .add-to-cart {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .add-to-cart:hover {
+        background: #45a049;
+    }
+
+    .cart-pentagon {
+        position: fixed;
+        top: 100px;
+        right: 30px;
+        width: 80px;
+        height: 80px;
+        background: #808080;
+        clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 100;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .cart-pentagon:hover {
+        transform: scale(1.1);
+        background: #A9A9A9;
+    }
+
+    .cart-pentagon span {
+        font-size: 30px;
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+</style>
+
+
+<div class="cart-pentagon" onclick="window.location.href='/cart'">
+    <span>🛒</span>
+    <span class="cart-count">{{ session.get('cart', {})|sum(attribute='values') }}</span>
+</div>
+
+<div class="shop-container">
+    <div class="side-panel">
+        <div class="culinary-btn" onclick="showSection('culinary')">
+            <h2>🍳 КУЛИНАРИЯ</h2>
+            <p>Вкусные рецепты и блюда</p>
+        </div>
+        <div class="gardening-btn" onclick="showSection('gardening')">
+            <h2>🌱 САДОВОДСТВО</h2>
+            <p>Семена и растения для вашего сада</p>
+        </div>
+    </div>
+
+
+    <div id="culinary" class="content-area">
+        <h2 style="text-align: center; color: #8B4513;">🍽️ Наши любимые рецепты</h2>
+        <div class="recipes-grid">
+            {% for id, recipe in recipes.items() %}
+            <div class="recipe-card">
+                <h3>{{ recipe.name }}</h3>
+                <p>{{ recipe.description }}</p>
+                <p>⏱️ Время: {{ recipe.cooking_time }} мин</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+
+    <div id="gardening" class="content-area">
+        <h2 style="text-align: center; color: #2E7D32;">🌿 Семена и растения</h2>
+        <div class="products-grid">
+            {% for id, product in products.items() %}
+            <div class="product-card">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description }}</p>
+                <div class="price">{{ product.price }} ₽</div>
+                <form method="POST" action="{{ url_for('add_to_cart', product_id=id) }}">
+                    <input type="number" name="quantity" value="1" min="1" class="quantity-input">
+                    <button type="submit" class="add-to-cart">В корзину</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function showSection(section) {
+        document.getElementById('culinary').classList.remove('active');
+        document.getElementById('gardening').classList.remove('active');
+        document.getElementById(section).classList.add('active');
+    }
+</script>
+{% endblock %}

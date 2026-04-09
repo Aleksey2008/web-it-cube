@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .success-container {
+        max-width: 500px;
+        margin: 100px auto;
+        padding: 40px;
+        background: white;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .success-icon {
+        font-size: 80px;
+    }
+
+    .home-btn {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-icon">🎉</div>
+    <h1>Заказ оформлен!</h1>
+    <p>Доставка по адресу: {{ city }}, {{ address }}</p>
+    <button class="home-btn" onclick="window.location.href='/dashboard'">Вернуться в магазин</button>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    }
+
+    .recipe-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .back-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .back-btn:hover {
+        background: #5a6268;
+    }
+
+    .recipe-image {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+
+    .recipe-title {
+        color: #8B4513;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .cooking-time {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .section-title {
+        color: #8B4513;
+        font-size: 1.5rem;
+        margin: 30px 0 20px 0;
+    }
+
+    .ingredients-list {
+        background: #f9f9f9;
+        padding: 20px;
+        border-radius: 10px;
+        list-style-type: none;
+    }
+
+    .ingredients-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .instructions-list {
+        list-style-type: decimal;
+        padding-left: 20px;
+    }
+
+    .instructions-list li {
+        padding: 10px 0;
+        line-height: 1.6;
+    }
+
+    .cart-pentagon {
+        position: fixed;
+        top: 100px;
+        right: 30px;
+        width: 80px;
+        height: 80px;
+        background: #808080;
+        clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 100;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        text-decoration: none;
+    }
+
+    .cart-pentagon:hover {
+        transform: scale(1.1);
+        background: #A9A9A9;
+    }
+
+    .cart-pentagon span {
+        font-size: 30px;
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+</style>
+
+<a href="{{ url_for('view_cart') }}" class="cart-pentagon">
+    <span>🛒</span>
+    <span class="cart-count">{{ cart_count }}</span>
+</a>
+
+<div class="recipe-container">
+    <div class="header">
+        <a href="{{ url_for('culinary') }}" class="back-btn">← Все рецепты</a>
+        <div style="width: 100px;"></div>
+    </div>
+
+    <img src="{{ url_for('static', filename='img/' + recipe.image) }}"
+         alt="{{ recipe.name }}"
+         class="recipe-image"
+         onerror="this.src='https://via.placeholder.com/800x400?text={{ recipe.name }}'">
+
+    <h1 class="recipe-title">{{ recipe.name }}</h1>
+    <div class="cooking-time">⏱️ Время приготовления: {{ recipe.cooking_time }} минут</div>
+
+    <h2 class="section-title">🛒 Ингредиенты</h2>
+    <ul class="ingredients-list">
+        {% for ingredient in recipe.ingredients %}
+        <li>{{ ingredient }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2 class="section-title">👨‍🍳 Приготовление</h2>
+    <ol class="instructions-list">
+        {% for instruction in recipe.instructions %}
+        <li>{{ instruction }}</li>
+        {% endfor %}
+    </ol>
+</div>
+{% endblock %}

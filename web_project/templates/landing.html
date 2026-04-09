@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+
+    .welcome-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 30px;
+        padding: 50px;
+        margin-top: 80px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        backdrop-filter: blur(5px);
+        position: relative;
+        z-index: 2;
+    }
+
+    .welcome-title {
+        font-size: 3rem;
+        color: #2d3e50;
+        margin-bottom: 30px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+
+    .welcome-text {
+        font-size: 1.2rem;
+        line-height: 1.8;
+        color: #4a5568;
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+
+    .flower {
+        position: fixed;
+        font-size: 40px;
+        opacity: 0.5;
+        animation: float 6s ease-in-out infinite;
+        z-index: 1;
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+    }
+    @keyframes float {
+        0% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+        100% { transform: translateY(0px) rotate(360deg); }
+    }
+
+    .auth-buttons {
+        position: fixed;
+        top: 20px;
+        right: 30px;
+        z-index: 100;
+    }
+
+    .auth-buttons .btn {
+        padding: 6px 16px;
+        font-size: 0.85rem;
+        border-radius: 20px;
+    }
+
+
+    .modal-content {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        border: none;
+    }
+
+    .modal-header .btn-close {
+        color: white;
+        filter: brightness(0) invert(1);
+    }
+
+    .modal-body {
+        padding: 30px;
+    }
+
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        width: 100%;
+        padding: 12px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+    }
+</style>
+
+
+<div class="auth-buttons">
+    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
+        Войти
+    </button>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registerModal">
+        Зарегистрироваться
+    </button>
+</div>
+
+
+<div class="flower" style="top: 10%; left: 5%;">🌸</div>
+<div class="flower" style="top: 20%; right: 8%; animation-delay: 1s;">🌻</div>
+<div class="flower" style="bottom: 15%; left: 10%; animation-delay: 2s;">🌺</div>
+<div class="flower" style="bottom: 25%; right: 15%; animation-delay: 0.5s;">🌿</div>
+<div class="flower" style="top: 50%; left: 3%; animation-delay: 1.5s;">🌿</div>
+<div class="flower" style="top: 60%; right: 5%; animation-delay: 2.5s;">🥕</div>
+<div class="flower" style="bottom: 40%; left: 15%; animation-delay: 0.8s;">🍓</div>
+<div class="flower" style="top: 30%; right: 12%; animation-delay: 1.8s;">🌺</div>
+
+
+<div class="container">
+    <div class="welcome-container">
+        <h1 class="welcome-title">🌿 Добро пожаловать! 🍳</h1>
+        <div class="welcome-text">
+            <p>Добро пожаловать в наш кулинарно-садоводческий мир! Здесь вы не только познакомитесь с
+            <strong>вкуснейшими блюдами</strong> и секретами их приготовления, но и узнаете,
+            <strong>из каких продуктов</strong> они создаются.</p>
+
+            <p>🌱 Для юных садоводов наш сайт станет настоящим помощником! Вы научитесь
+            <strong>выращивать овощи и фрукты</strong>, узнаете, <strong>как правильно сажать</strong>
+            и ухаживать за растениями, чтобы получить богатый урожай.</p>
+
+            <p>🍅 Присоединяйтесь к нашему сообществу любителей вкусной еды и садоводства!</p>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🔐 Вход в систему</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('landing') }}" method="post" id="loginForm">
+                    <input type="hidden" name="login_submit" value="1">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Электронная почта</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember_me" name="remember_me">
+                        <label class="form-check-label" for="remember_me">Запомнить меня</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Войти</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📝 Регистрация</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('landing') }}" method="post" id="registerForm">
+                    <input type="hidden" name="register_submit" value="1">
+                    <div class="mb-3">
+                        <label for="reg_email" class="form-label">Электронная почта</label>
+                        <input type="email" class="form-control" id="reg_email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reg_name" class="form-label">Имя пользователя</label>
+                        <input type="text" class="form-control" id="reg_name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reg_password" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="reg_password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reg_password_again" class="form-label">Повторите пароль</label>
+                        <input type="password" class="form-control" id="reg_password_again" name="password_again" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"></script>
+
+
+{% if login_error %}
+<script>
+    var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+    loginModal.show();
+    alert('{{ login_error }}');
+</script>
+{% endif %}
+
+{% if register_error %}
+<script>
+    var registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
+    registerModal.show();
+    alert('{{ register_error }}');
+</script>
+{% endif %}
+
+{% endblock %}

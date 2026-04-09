@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .cart-container {
+        max-width: 1000px;
+        margin: 50px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .cart-table th, .cart-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .cart-table th {
+        background: #f5f7fa;
+    }
+
+    .quantity-input {
+        width: 60px;
+        padding: 5px;
+        text-align: center;
+    }
+
+    .remove-btn {
+        background: #ff4444;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .cart-total {
+        text-align: right;
+        padding: 20px;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    .checkout-btn, .update-btn {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 10px;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 50px;
+    }
+
+    .back-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="cart-container">
+    <button class="back-btn" onclick="window.location.href='/dashboard'">← Назад в магазин</button>
+
+    <h1>🛒 Моя корзина</h1>
+
+    {% if cart_items %}
+        <form method="POST" action="{{ url_for('update_cart') }}">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th>Сумма</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.price }} ₽</td>
+                        <td>
+                            <input type="number" name="quantity_{{ item.id }}" value="{{ item.quantity }}"
+                                   class="quantity-input" min="0">
+                        </td>
+                        <td>{{ item.total }} ₽</td>
+                        <td>
+                            <button type="submit" formaction="{{ url_for('remove_from_cart', product_id=item.id) }}"
+                                    class="remove-btn">Удалить</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="cart-total">
+                Итого: {{ total_price }} ₽
+            </div>
+
+            <button type="submit" class="update-btn">Обновить корзину</button>
+        </form>
+
+        <form method="GET" action="{{ url_for('checkout') }}">
+            <button type="submit" class="checkout-btn">Оформить заказ →</button>
+        </form>
+    {% else %}
+        <div class="empty-cart">
+            <h3>Корзина пуста</h3>
+            <button class="checkout-btn" onclick="window.location.href='/dashboard'">Перейти к покупкам</button>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
