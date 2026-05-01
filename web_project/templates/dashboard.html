@@ -169,12 +169,18 @@
             <h2>Кулинария</h2>
             <p>Вкусные рецепты, пошаговые инструкции и секреты приготовления любимых блюд</p>
         </a>
-
         <a href="{{ url_for('gardening') }}" class="choice-card gardening-card">
             <div class="icon">🌱</div>
             <h2>Садоводство</h2>
             <p>Семена, растения, советы по выращиванию и уходу за вашим садом</p>
         </a>
+        <a href="{{ url_for('map_search') }}" class="choice-card" style="border-top: 5px solid #FF9800;">
+            <div class="icon">🗺️</div>
+            <h2>Поиск рядом</h2>
+            <p>Найдите магазины семян, кафе и рестораны рядом с любым адресом в городе</p>
+        </a>
     </div>
 </div>
+
+
 {% endblock %}

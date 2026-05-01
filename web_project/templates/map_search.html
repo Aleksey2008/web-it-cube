@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .map-container {
+        max-width: 1000px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .back-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .search-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .search-form {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .search-input {
+        flex: 3;
+        padding: 12px 20px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        font-size: 16px;
+    }
+
+    .search-input:focus {
+        border-color: #667eea;
+        outline: none;
+    }
+
+    .search-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .results-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .map-image {
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+        border-radius: 10px;
+        margin: 15px 0;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    .success-badge {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 8px 15px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+
+    .places-section {
+        margin-top: 25px;
+    }
+
+    .places-title {
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .places-title.green {
+        color: #2E7D32;
+    }
+
+    .places-title.orange {
+        color: #E65100;
+    }
+
+    .places-list {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 15px;
+    }
+
+    .place-card {
+        background: #f9f9f9;
+        padding: 12px 15px;
+        border-radius: 10px;
+        transition: transform 0.2s;
+    }
+
+    .place-card:hover {
+        transform: translateX(5px);
+    }
+
+    .place-name {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .place-address {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    .error-alert {
+        background: #fee;
+        color: #c00;
+        padding: 12px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 30px;
+        color: #666;
+        font-style: italic;
+    }
+
+    .cart-pentagon {
+        position: fixed;
+        top: 100px;
+        right: 30px;
+        width: 80px;
+        height: 80px;
+        background: #808080;
+        clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 100;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        text-decoration: none;
+    }
+
+    .cart-pentagon:hover {
+        transform: scale(1.1);
+        background: #A9A9A9;
+    }
+
+    .cart-pentagon span {
+        font-size: 30px;
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .search-form {
+            flex-direction: column;
+        }
+        .search-input, .search-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<a href="{{ url_for('view_cart') }}" class="cart-pentagon">
+    <span>🛒</span>
+    <span class="cart-count">{{ cart_count }}</span>
+</a>
+
+<div class="map-container">
+    <div class="header">
+        <a href="{{ url_for('dashboard') }}" class="back-btn">← На главную</a>
+        <h1 style="color: #2d3e50;">🗺️ Найди магазины и кафе рядом</h1>
+        <div style="width: 100px;"></div>
+    </div>
+
+    <div class="search-card">
+        <form method="POST" class="search-form">
+            <input type="text"
+                   name="address"
+                   class="search-input"
+                   value="{{ search_query if search_query else '' }}"
+                   placeholder="Введите адрес, например: Москва, Тверская улица, 15"
+                   required>
+            <button type="submit" class="search-btn">🔍 Найти рядом</button>
+        </form>
+    </div>
+
+    {% if error %}
+    <div class="error-alert">
+        ❌ {{ error }}
+    </div>
+    {% endif %}
+
+    {% if address_found %}
+    <div class="results-card">
+        <div class="success-badge">
+            📍 Вы искали: {{ address_found }}
+        </div>
+
+        {% if map_exists %}
+        <div style="text-align: center;">
+            <img src="{{ url_for('static', filename='temp_map.png') }}"
+                 alt="Карта с вашим адресом"
+                 class="map-image">
+        </div>
+        {% endif %}
+
+        <!-- Магазины семян -->
+        <div class="places-section">
+            <h3 class="places-title green">🌱 Магазины семян рядом</h3>
+            {% if shops %}
+            <div class="places-list">
+                {% for shop in shops %}
+                <div class="place-card">
+                    <div class="place-name">{{ shop.name }}</div>
+                    <div class="place-address">{{ shop.address }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-results">Не найдено магазинов семян рядом с указанным адресом</div>
+            {% endif %}
+        </div>
+
+        <!-- Кафе и рестораны -->
+        <div class="places-section">
+            <h3 class="places-title orange">🍽️ Кафе и рестораны рядом</h3>
+            {% if cafes %}
+            <div class="places-list">
+                {% for cafe in cafes %}
+                <div class="place-card">
+                    <div class="place-name">{{ cafe.name }}</div>
+                    <div class="place-address">{{ cafe.address }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-results">Не найдено кафе или ресторанов рядом с указанным адресом</div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

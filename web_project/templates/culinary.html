@@ -34,6 +34,62 @@
         background: #5a6268;
     }
 
+    .search-section {
+        margin-bottom: 30px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .search-input {
+        flex: 0 1 400px;
+        padding: 12px 20px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        font-size: 16px;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+
+    .search-input:focus {
+        border-color: #8B4513;
+    }
+
+    .search-btn {
+        background: #8B4513;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .search-btn:hover {
+        background: #6B3410;
+    }
+
+    .reset-btn {
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+    }
+
+    .reset-btn:hover {
+        background: #5a6268;
+    }
+
+    .search-info {
+        text-align: center;
+        margin-top: 10px;
+        color: #666;
+    }
+
     .recipes-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -116,6 +172,15 @@
         justify-content: center;
         font-size: 12px;
     }
+
+    .no-results {
+        text-align: center;
+        padding: 50px;
+        background: white;
+        border-radius: 15px;
+        font-size: 1.2rem;
+        color: #666;
+    }
 </style>
 
 <a href="{{ url_for('view_cart') }}" class="cart-pentagon">
@@ -130,18 +195,45 @@
         <div style="width: 100px;"></div>
     </div>
 
-    <div class="recipes-grid">
-        {% for id, recipe in recipes.items() %}
-        <a href="{{ url_for('recipe_detail', recipe_id=id) }}" class="recipe-card">
-            <img src="{{ url_for('static', filename='img/' + recipe.image) }}"
-                 alt="{{ recipe.name }}"
-                 class="recipe-image"
-                 onerror="this.src='https://via.placeholder.com/300x200?text={{ recipe.name }}'">
-            <h3>{{ recipe.name }}</h3>
-            <p>{{ recipe.description }}</p>
-            <div class="cooking-time">⏱️ Время приготовления: {{ recipe.cooking_time }} минут</div>
-        </a>
-        {% endfor %}
+    <!-- ПОИСКОВАЯ СТРОКА -->
+    <div class="search-section">
+        <form method="GET" action="{{ url_for('culinary') }}" class="search-form">
+            <input type="text"
+                   name="search"
+                   value="{{ search_query if search_query else '' }}"
+                   placeholder="🔍 Найти рецепт (например: борщ, пицца, плов)..."
+                   class="search-input">
+            <button type="submit" class="search-btn">Найти</button>
+            {% if search_query %}
+                <a href="{{ url_for('culinary') }}" class="reset-btn">Сбросить</a>
+            {% endif %}
+        </form>
+        {% if search_query %}
+            <div class="search-info">
+                🔎 Результаты поиска по запросу "{{ search_query }}": найдено {{ recipes|length }} рецептов
+            </div>
+        {% endif %}
     </div>
+
+    {% if recipes %}
+        <div class="recipes-grid">
+            {% for id, recipe in recipes.items() %}
+            <a href="{{ url_for('recipe_detail', recipe_id=id) }}" class="recipe-card">
+                <img src="{{ url_for('static', filename='img/' + recipe.image) }}"
+                     alt="{{ recipe.name }}"
+                     class="recipe-image"
+                     onerror="this.src='https://via.placeholder.com/300x200?text={{ recipe.name }}'">
+                <h3>{{ recipe.name }}</h3>
+                <p>{{ recipe.description if recipe.description else 'Вкусное блюдо для всей семьи' }}</p>
+                <div class="cooking-time">⏱️ Время приготовления: {{ recipe.cooking_time }} минут</div>
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-results">
+            😞 По вашему запросу "{{ search_query }}" ничего не найдено.<br>
+            Попробуйте поискать по-другому или <a href="{{ url_for('culinary') }}" style="color: #8B4513;">посмотреть все рецепты</a>.
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

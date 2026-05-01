@@ -34,6 +34,62 @@
         background: #5a6268;
     }
 
+    .search-section {
+        margin-bottom: 30px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .search-input {
+        flex: 0 1 400px;
+        padding: 12px 20px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        font-size: 16px;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+
+    .search-input:focus {
+        border-color: #2E7D32;
+    }
+
+    .search-btn {
+        background: #2E7D32;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .search-btn:hover {
+        background: #1B5E20;
+    }
+
+    .reset-btn {
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+    }
+
+    .reset-btn:hover {
+        background: #5a6268;
+    }
+
+    .search-info {
+        text-align: center;
+        margin-top: 10px;
+        color: #666;
+    }
+
     .products-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -135,6 +191,15 @@
         justify-content: center;
         font-size: 12px;
     }
+
+    .no-results {
+        text-align: center;
+        padding: 50px;
+        background: white;
+        border-radius: 15px;
+        font-size: 1.2rem;
+        color: #666;
+    }
 </style>
 
 <a href="{{ url_for('view_cart') }}" class="cart-pentagon">
@@ -149,22 +214,49 @@
         <div style="width: 100px;"></div>
     </div>
 
-    <div class="products-grid">
-        {% for id, product in products.items() %}
-        <div class="product-card">
-            <img src="{{ url_for('static', filename='img/' + product.image) }}"
-                 alt="{{ product.name }}"
-                 class="product-image"
-                 onerror="this.src='https://via.placeholder.com/280x180?text={{ product.name }}'">
-            <h3>{{ product.name }}</h3>
-            <p>{{ product.description }}</p>
-            <div class="price">{{ product.price }} ₽</div>
-            <form method="POST" action="{{ url_for('add_to_cart', product_id=id) }}">
-                <input type="number" name="quantity" value="1" min="1" class="quantity-input">
-                <button type="submit" class="add-to-cart">В корзину</button>
-            </form>
-        </div>
-        {% endfor %}
+    <!-- ПОИСКОВАЯ СТРОКА -->
+    <div class="search-section">
+        <form method="GET" action="{{ url_for('gardening') }}" class="search-form">
+            <input type="text"
+                   name="search"
+                   value="{{ search_query if search_query else '' }}"
+                   placeholder="🔍 Найти семена (например: помидоры, мята, роза)..."
+                   class="search-input">
+            <button type="submit" class="search-btn">Найти</button>
+            {% if search_query %}
+                <a href="{{ url_for('gardening') }}" class="reset-btn">Сбросить</a>
+            {% endif %}
+        </form>
+        {% if search_query %}
+            <div class="search-info">
+                🔎 Результаты поиска по запросу "{{ search_query }}": найдено {{ products|length }} товаров
+            </div>
+        {% endif %}
     </div>
+
+    {% if products %}
+        <div class="products-grid">
+            {% for id, product in products.items() %}
+            <div class="product-card">
+                <img src="{{ url_for('static', filename='img/' + product.image) }}"
+                     alt="{{ product.name }}"
+                     class="product-image"
+                     onerror="this.src='https://via.placeholder.com/280x180?text={{ product.name }}'">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description }}</p>
+                <div class="price">{{ product.price }} ₽</div>
+                <form method="POST" action="{{ url_for('add_to_cart', product_id=id) }}">
+                    <input type="number" name="quantity" value="1" min="1" class="quantity-input">
+                    <button type="submit" class="add-to-cart">В корзину</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-results">
+            😞 По вашему запросу "{{ search_query }}" ничего не найдено.<br>
+            Попробуйте поискать по-другому или <a href="{{ url_for('gardening') }}" style="color: #2E7D32;">посмотреть все товары</a>.
+        </div>
+    {% endif %}
 </div>
 {% endblock %}
