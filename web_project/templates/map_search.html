@@ -204,11 +204,6 @@
     }
 </style>
 
-<a href="{{ url_for('view_cart') }}" class="cart-pentagon">
-    <span>🛒</span>
-    <span class="cart-count">{{ cart_count }}</span>
-</a>
-
 <div class="map-container">
     <div class="header">
         <a href="{{ url_for('dashboard') }}" class="back-btn">← На главную</a>
@@ -248,7 +243,7 @@
         </div>
         {% endif %}
 
-        <!-- Магазины семян -->
+
         <div class="places-section">
             <h3 class="places-title green">🌱 Магазины семян рядом</h3>
             {% if shops %}
@@ -265,7 +260,7 @@
             {% endif %}
         </div>
 
-        <!-- Кафе и рестораны -->
+
         <div class="places-section">
             <h3 class="places-title orange">🍽️ Кафе и рестораны рядом</h3>
             {% if cafes %}

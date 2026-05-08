@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .order-container {
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .status-tracker {
+        display: flex;
+        justify-content: space-between;
+        margin: 30px 0;
+        padding: 20px;
+        background: #f5f7fa;
+        border-radius: 15px;
+    }
+    .status-step {
+        text-align: center;
+        flex: 1;
+    }
+    .status-step.active { color: #4CAF50; font-weight: bold; }
+    .status-step.completed { color: #4CAF50; }
+    .back-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="order-container">
+    <a href="{{ url_for('orders') }}" class="back-btn">← Все заказы</a>
+    <h1>Заказ №{{ order.id }}</h1>
+
+    <div class="status-tracker">
+        <div class="status-step {% if order.status in ['pending', 'shipped', 'delivered'] %}completed{% endif %}">
+            📝 Оформлен
+        </div>
+        <div class="status-step {% if order.status in ['shipped', 'delivered'] %}completed{% endif %} {% if order.status == 'shipped' %}active{% endif %}">
+            🚚 В пути
+        </div>
+        <div class="status-step {% if order.status == 'delivered' %}completed active{% endif %}">
+            ✅ Доставлен
+        </div>
+    </div>
+
+    <p><strong>📅 Дата заказа:</strong> {{ order.created_date.strftime('%d.%m.%Y %H:%M') }}</p>
+    <p><strong>🎯 Ожидаемая доставка:</strong> {{ order.get_delivery_date().strftime('%d.%m.%Y') if order.get_delivery_date() else 'Неизвестно' }}</p>
+    <p><strong>📍 Адрес доставки:</strong> {{ order.city }}, {{ order.address }}</p>
+
+    <h3>Товары в заказе:</h3>
+    <table class="table">
+        <thead>
+            <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+        </thead>
+        <tbody>
+            {% for item in order.items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>{{ item.product_price }} ₽</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.product_price * item.quantity }} ₽</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h3>Итого: {{ order.total_price }} ₽</h3>
+</div>
+{% endblock %}

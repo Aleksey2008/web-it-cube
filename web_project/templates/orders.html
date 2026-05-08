@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .orders-container {
+        max-width: 1000px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+    .order-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .status-pending { color: #ff9800; }
+    .status-shipped { color: #2196F3; }
+    .status-delivered { color: #4CAF50; }
+    .back-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="orders-container">
+    <a href="{{ url_for('dashboard') }}" class="back-btn">← На главную</a>
+    <h1>📦 Мои заказы</h1>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card">
+            <h3>Заказ №{{ order.id }}</h3>
+            <p>📅 Дата: {{ order.created_date.strftime('%d.%m.%Y %H:%M') }}</p>
+            <p>💰 Сумма: {{ order.total_price }} ₽</p>
+            <p>🚚 Статус: <span class="status-{{ order.status }}">{{ order.get_status_name() }}</span></p>
+            <p>🎯 Ожидаемая доставка: {{ order.get_delivery_date().strftime('%d.%m.%Y') if order.get_delivery_date() else 'Неизвестно' }}</p>
+            <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-primary">Подробнее</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">У вас пока нет заказов.</div>
+    {% endif %}
+</div>
+{% endblock %}

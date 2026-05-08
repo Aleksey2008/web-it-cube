@@ -113,13 +113,14 @@
     }
 
     .recipe-image {
-        width: 100%;
-        height: 200px;
-        object-fit: cover;
-        border-radius: 10px;
-        margin-bottom: 15px;
-        background: #f0f0f0;
-    }
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;  /* Соотношение сторон 4:3 */
+    object-fit: contain;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    background: #ffffff;
+}
 
     .recipe-card h3 {
         color: #8B4513;
@@ -183,11 +184,6 @@
     }
 </style>
 
-<a href="{{ url_for('view_cart') }}" class="cart-pentagon">
-    <span>🛒</span>
-    <span class="cart-count">{{ cart_count }}</span>
-</a>
-
 <div class="culinary-container">
     <div class="header">
         <a href="{{ url_for('dashboard') }}" class="back-btn">← На главную</a>
@@ -195,7 +191,6 @@
         <div style="width: 100px;"></div>
     </div>
 
-    <!-- ПОИСКОВАЯ СТРОКА -->
     <div class="search-section">
         <form method="GET" action="{{ url_for('culinary') }}" class="search-form">
             <input type="text"

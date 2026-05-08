@@ -8,7 +8,6 @@
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-
     .welcome-container {
         background: rgba(255, 255, 255, 0.95);
         border-radius: 30px;
@@ -28,7 +27,6 @@
         font-weight: bold;
     }
 
-
     .welcome-text {
         font-size: 1.2rem;
         line-height: 1.8;
@@ -38,7 +36,6 @@
         margin: 0 auto;
     }
 
-
     .flower {
         position: fixed;
         font-size: 40px;
@@ -47,6 +44,7 @@
         z-index: 1;
         filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
     }
+
     @keyframes float {
         0% { transform: translateY(0px) rotate(0deg); }
         50% { transform: translateY(-20px) rotate(180deg); }
@@ -65,7 +63,6 @@
         font-size: 0.85rem;
         border-radius: 20px;
     }
-
 
     .modal-content {
         border-radius: 20px;
@@ -89,7 +86,6 @@
         padding: 30px;
     }
 
-
     .btn-primary {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border: none;
@@ -105,7 +101,6 @@
     }
 </style>
 
-
 <div class="auth-buttons">
     <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
         Войти
@@ -114,7 +109,6 @@
         Зарегистрироваться
     </button>
 </div>
-
 
 <div class="flower" style="top: 10%; left: 5%;">🌸</div>
 <div class="flower" style="top: 20%; right: 8%; animation-delay: 1s;">🌻</div>
@@ -125,14 +119,11 @@
 <div class="flower" style="bottom: 40%; left: 15%; animation-delay: 0.8s;">🍓</div>
 <div class="flower" style="top: 30%; right: 12%; animation-delay: 1.8s;">🌺</div>
 
-
 <div class="welcome-container">
     <h1 class="welcome-title">🌱 ПОСАДИ. ВЫРАСТИ. ПРИГОТОВЬ. 🍳</h1>
     <div class="welcome-text">
         <p>Всё для твоего сада и кухни — <strong>в одном месте</strong>. Выбирай семена, смотри рецепты и создавай свои блюда от грядки до тарелки.</p>
-
         <p>🌿 У нас ты найдёшь <strong>35+ видов семян</strong> и <strong>30+ пошаговых рецептов</strong>. А ещё — сезонный календарь, подсказки по выращиванию и идеи, что приготовить из своего урожая.</p>
-
         <p>🍅 Присоединяйся к сообществу, где <strong>садоводство встречается с кулинарией</strong>!</p>
     </div>
 </div>
@@ -146,27 +137,36 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form action="{{ url_for('landing') }}" method="post" id="loginForm">
+                <form action="" method="post">
+                    {{ login_form.hidden_tag() }}
                     <input type="hidden" name="login_submit" value="1">
                     <div class="mb-3">
-                        <label for="email" class="form-label">Электронная почта</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
+                        {{ login_form.email.label(class="form-label") }}
+                        {{ login_form.email(class="form-control", type="email") }}
+                        {% for error in login_form.email.errors %}
+                            <div class="alert alert-danger mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
                     <div class="mb-3">
-                        <label for="password" class="form-label">Пароль</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
+                        {{ login_form.password.label(class="form-label") }}
+                        {{ login_form.password(class="form-control", type="password") }}
+                        {% for error in login_form.password.errors %}
+                            <div class="alert alert-danger mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
                     <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="remember_me" name="remember_me">
-                        <label class="form-check-label" for="remember_me">Запомнить меня</label>
+                        {{ login_form.remember_me(class="form-check-input") }}
+                        {{ login_form.remember_me.label(class="form-check-label") }}
                     </div>
-                    <button type="submit" class="btn btn-primary">Войти</button>
+                    {{ login_form.submit(class="btn btn-primary") }}
                 </form>
+                {% if login_error %}
+                    <div class="alert alert-danger mt-3">{{ login_error }}</div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
-
 
 <div class="modal fade" id="registerModal" tabindex="-1">
     <div class="modal-dialog">
@@ -176,40 +176,53 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form action="{{ url_for('landing') }}" method="post" id="registerForm">
+                <form action="" method="post">
+                    {{ register_form.hidden_tag() }}
                     <input type="hidden" name="register_submit" value="1">
                     <div class="mb-3">
-                        <label for="reg_email" class="form-label">Электронная почта</label>
-                        <input type="email" class="form-control" id="reg_email" name="email" required>
+                        {{ register_form.email.label(class="form-label") }}
+                        {{ register_form.email(class="form-control", type="email") }}
+                        {% for error in register_form.email.errors %}
+                            <div class="alert alert-danger mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
                     <div class="mb-3">
-                        <label for="reg_name" class="form-label">Имя пользователя</label>
-                        <input type="text" class="form-control" id="reg_name" name="name" required>
+                        {{ register_form.name.label(class="form-label") }}
+                        {{ register_form.name(class="form-control") }}
+                        {% for error in register_form.name.errors %}
+                            <div class="alert alert-danger mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
                     <div class="mb-3">
-                        <label for="reg_password" class="form-label">Пароль</label>
-                        <input type="password" class="form-control" id="reg_password" name="password" required>
+                        {{ register_form.password.label(class="form-label") }}
+                        {{ register_form.password(class="form-control", type="password") }}
+                        {% for error in register_form.password.errors %}
+                            <div class="alert alert-danger mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
                     <div class="mb-3">
-                        <label for="reg_password_again" class="form-label">Повторите пароль</label>
-                        <input type="password" class="form-control" id="reg_password_again" name="password_again" required>
+                        {{ register_form.password_again.label(class="form-label") }}
+                        {{ register_form.password_again(class="form-control", type="password") }}
+                        {% for error in register_form.password_again.errors %}
+                            <div class="alert alert-danger mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
-                    <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                    {{ register_form.submit(class="btn btn-primary") }}
                 </form>
+                {% if register_error %}
+                    <div class="alert alert-danger mt-3">{{ register_error }}</div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
 
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"></script>
-
 
 {% if login_error %}
 <script>
     var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
     loginModal.show();
-    alert('{{ login_error }}');
 </script>
 {% endif %}
 
@@ -217,7 +230,6 @@
 <script>
     var registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
     registerModal.show();
-    alert('{{ register_error }}');
 </script>
 {% endif %}
 
