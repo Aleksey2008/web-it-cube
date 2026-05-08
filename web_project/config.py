@@ -1,5 +1,3 @@
-import os
-
 class Config:
     SECRET_KEY = 'yandexlyceum_secret_key'
     GEOCODER_API_KEY = "8013b162-6b42-4997-9691-77b7074026e0"
