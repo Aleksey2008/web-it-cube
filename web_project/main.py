@@ -2,24 +2,22 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from data import db_session
 from data.users import User
-from datetime import datetime
-from config import Config
 from data.orders import Order, OrderItem
 from data.favorites import Favorite
-import random
-from produc_recipe.products import PRODUCTS
-from produc_recipe.recipes import RECIPES
+from data.product_model import Product
+from data.recipe_model import Recipe
 from forms.user import LoginForm, RegisterForm
+from config import Config
+from datetime import datetime
 import requests
 import os
-
+import random
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = Config.SECRET_KEY
 GEOCODER_API_KEY = Config.GEOCODER_API_KEY
 STATIC_MAPS_API_KEY = Config.STATIC_MAPS_API_KEY
 SEARCH_API_KEY = Config.SEARCH_API_KEY
-
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -34,7 +32,6 @@ def load_user(user_id):
 
 def get_discount_info():
     weekday = datetime.now().weekday()
-
     discount_map = {
         0: {"category": "vegetables", "name": "Овощи", "discount": 20, "emoji": "🥕"},
         1: {"category": "herbs", "name": "Зелень и травы", "discount": 20, "emoji": "🌿"},
@@ -44,16 +41,15 @@ def get_discount_info():
         5: {"category": "all", "name": "Всё для сада", "discount": 15, "emoji": "🎉"},
         6: {"category": "berries", "name": "Ягоды и фрукты", "discount": 20, "emoji": "🍎"},
     }
-
     return discount_map.get(weekday, {"category": "all", "name": "Всё для сада", "discount": 0, "emoji": ""})
 
 
-def calculate_discounted_price(price, category):
-    discount_info = get_discount_info()
-    if discount_info["discount"] > 0 and (discount_info["category"] == "all" or discount_info["category"] == category):
-        discounted_price = price * (100 - discount_info["discount"]) / 100
+def calculate_discounted_price(product, discount_info):
+    if discount_info["discount"] > 0 and (
+            discount_info["category"] == "all" or discount_info["category"] == product.category):
+        discounted_price = product.price * (100 - discount_info["discount"]) / 100
         return round(discounted_price, 0)
-    return price
+    return product.price
 
 
 @app.route('/', methods=['GET', 'POST'])
@@ -102,8 +98,8 @@ def landing():
         return redirect(url_for('dashboard'))
 
     return render_template('landing.html',
-                          login_form=login_form,
-                          register_form=register_form)
+                           login_form=login_form,
+                           register_form=register_form)
 
 
 @app.route('/dashboard')
@@ -121,18 +117,24 @@ def culinary():
     search_query = request.args.get('search', '').strip().lower()
     cart_count = sum(session.get('cart', {}).values())
 
-    recipes = RECIPES.copy()
+    db_sess = db_session.create_session()
 
     if search_query:
-        filtered_recipes = {}
-        for recipe_id, recipe in recipes.items():
-            if search_query in recipe['name'].lower():
-                filtered_recipes[recipe_id] = recipe
-        recipes = filtered_recipes
+        recipes = db_sess.query(Recipe).filter(Recipe.name.ilike(f'%{search_query}%')).all()
+    else:
+        recipes = db_sess.query(Recipe).all()
+
+
+    recipes_dict = {}
+    for recipe in recipes:
+        r = recipe.to_dict()
+        r['ingredients'] = recipe.get_ingredients_list()
+        r['instructions'] = recipe.get_instructions_list()
+        recipes_dict[recipe.id] = r
 
     return render_template('culinary.html',
                            username=current_user.name,
-                           recipes=recipes,
+                           recipes=recipes_dict,
                            cart_count=cart_count,
                            search_query=search_query)
 
@@ -140,14 +142,20 @@ def culinary():
 @app.route('/recipe/<int:recipe_id>')
 @login_required
 def recipe_detail(recipe_id):
-    recipe = RECIPES.get(recipe_id)
+    db_sess = db_session.create_session()
+    recipe = db_sess.get(Recipe, recipe_id)
+
     if not recipe:
         return redirect(url_for('culinary'))
+
+    recipe_dict = recipe.to_dict()
+    recipe_dict['ingredients'] = recipe.get_ingredients_list()
+    recipe_dict['instructions'] = recipe.get_instructions_list()
 
     cart_count = sum(session.get('cart', {}).values())
     return render_template('recipe_detail.html',
                            username=current_user.name,
-                           recipe=recipe,
+                           recipe=recipe_dict,
                            recipe_id=recipe_id,
                            cart_count=cart_count)
 
@@ -158,26 +166,25 @@ def gardening():
     search_query = request.args.get('search', '').strip().lower()
     cart_count = sum(session.get('cart', {}).values())
 
-    products = PRODUCTS.copy()
+    db_sess = db_session.create_session()
     discount_info = get_discount_info()
 
     if search_query:
-        filtered_products = {}
-        for product_id, product in products.items():
-            if search_query in product['name'].lower():
-                filtered_products[product_id] = product
-        products = filtered_products
+        products = db_sess.query(Product).filter(Product.name.ilike(f'%{search_query}%')).all()
+    else:
+        products = db_sess.query(Product).all()
 
 
     products_with_discount = {}
-    for product_id, product in products.items():
-        product_copy = product.copy()
-        original_price = product['price']
-        discounted_price = calculate_discounted_price(original_price, product['category'])
-        product_copy['original_price'] = original_price
-        product_copy['discounted_price'] = discounted_price
-        product_copy['has_discount'] = (discounted_price < original_price)
-        products_with_discount[product_id] = product_copy
+    for product in products:
+        product_dict = product.to_dict()
+        original_price = product.price
+        discounted_price = calculate_discounted_price(product, discount_info)
+        product_dict['original_price'] = original_price
+        product_dict['discounted_price'] = discounted_price
+        product_dict['has_discount'] = (discounted_price < original_price)
+        product_dict['planting_months'] = product.get_planting_months_list()
+        products_with_discount[product.id] = product_dict
 
     return render_template('gardening.html',
                            username=current_user.name,
@@ -185,7 +192,6 @@ def gardening():
                            cart_count=cart_count,
                            search_query=search_query,
                            discount_info=discount_info)
-
 
 
 @app.route('/calendar')
@@ -199,10 +205,15 @@ def calendar():
         9: "Сентябрь", 10: "Октябрь", 11: "Ноябрь", 12: "Декабрь"
     }
 
+    db_sess = db_session.create_session()
+    all_products = db_sess.query(Product).all()
+
     seasonal_products = {}
-    for product_id, product in PRODUCTS.items():
-        if selected_month in product.get('planting_months', []):
-            seasonal_products[product_id] = product
+    for product in all_products:
+        if selected_month in product.get_planting_months_list():
+            product_dict = product.to_dict()
+            product_dict['planting_months'] = product.get_planting_months_list()
+            seasonal_products[product.id] = product_dict
 
     cart_count = sum(session.get('cart', {}).values())
 
@@ -227,7 +238,7 @@ def add_to_cart(product_id):
         cart[str(product_id)] = quantity
 
     session['cart'] = cart
-    return redirect(url_for('gardening'))
+    return redirect(request.referrer or url_for('gardening'))
 
 
 @app.route('/update_cart', methods=['POST'])
@@ -267,18 +278,20 @@ def view_cart():
     cart_items = []
     total_price = 0
 
+    db_sess = db_session.create_session()
+
     for product_id, quantity in cart.items():
-        product = PRODUCTS.get(int(product_id))
+        product = db_sess.get(Product, int(product_id))
         if product:
-            item_total = product['price'] * quantity
+            item_total = product.price * quantity
             total_price += item_total
             cart_items.append({
                 'id': product_id,
-                'name': product['name'],
-                'price': product['price'],
+                'name': product.name,
+                'price': product.price,
                 'quantity': quantity,
                 'total': item_total,
-                'image': product['image']
+                'image': product.image
             })
 
     return render_template('cart.html',
@@ -299,13 +312,22 @@ def checkout():
         address = request.form.get('address')
         city = request.form.get('city')
 
-        total_price = 0
-        for product_id, quantity in cart.items():
-            product = PRODUCTS.get(int(product_id))
-            if product:
-                total_price += product['price'] * quantity
-        delivery_days = random.randint(3, 10)
         db_sess = db_session.create_session()
+
+
+        total_price = 0
+        cart_products = []
+        for product_id, quantity in cart.items():
+            product = db_sess.get(Product, int(product_id))
+            if product:
+                item_total = product.price * quantity
+                total_price += item_total
+                cart_products.append((product, quantity))
+
+
+        delivery_days = random.randint(3, 10)
+
+
         order = Order(
             user_id=current_user.id,
             total_price=total_price,
@@ -318,17 +340,15 @@ def checkout():
         db_sess.flush()
 
 
-        for product_id, quantity in cart.items():
-            product = PRODUCTS.get(int(product_id))
-            if product:
-                order_item = OrderItem(
-                    order_id=order.id,
-                    product_id=int(product_id),
-                    product_name=product['name'],
-                    product_price=product['price'],
-                    quantity=quantity
-                )
-                db_sess.add(order_item)
+        for product, quantity in cart_products:
+            order_item = OrderItem(
+                order_id=order.id,
+                product_id=product.id,
+                product_name=product.name,
+                product_price=product.price,
+                quantity=quantity
+            )
+            db_sess.add(order_item)
 
         db_sess.commit()
 
@@ -358,10 +378,28 @@ def orders():
                            username=current_user.name)
 
 
+@app.route('/orders/<int:order_id>')
+@login_required
+def order_detail(order_id):
+    db_sess = db_session.create_session()
+    order = db_sess.query(Order).filter(Order.id == order_id, Order.user_id == current_user.id).first()
+
+    if not order:
+        return redirect(url_for('orders'))
+
+    cart_count = sum(session.get('cart', {}).values())
+
+    return render_template('order_detail.html',
+                           order=order,
+                           cart_count=cart_count,
+                           username=current_user.name)
+
+
 @app.route('/add_to_favorites/<int:product_id>')
 @login_required
 def add_to_favorites(product_id):
     db_sess = db_session.create_session()
+
     existing = db_sess.query(Favorite).filter(
         Favorite.user_id == current_user.id,
         Favorite.product_id == product_id
@@ -399,33 +437,14 @@ def favorites():
 
     products = []
     for fav in favorite_items:
-        product = PRODUCTS.get(fav.product_id)
+        product = db_sess.get(Product, fav.product_id)
         if product:
-            product_copy = product.copy()
-            product_copy['id'] = fav.product_id
-            products.append(product_copy)
+            products.append(product.to_dict())
 
     cart_count = sum(session.get('cart', {}).values())
 
     return render_template('favorites.html',
                            products=products,
-                           cart_count=cart_count,
-                           username=current_user.name)
-
-
-@app.route('/orders/<int:order_id>')
-@login_required
-def order_detail(order_id):
-    db_sess = db_session.create_session()
-    order = db_sess.query(Order).filter(Order.id == order_id, Order.user_id == current_user.id).first()
-
-    if not order:
-        return redirect(url_for('orders'))
-
-    cart_count = sum(session.get('cart', {}).values())
-
-    return render_template('order_detail.html',
-                           order=order,
                            cart_count=cart_count,
                            username=current_user.name)
 
