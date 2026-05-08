@@ -2,6 +2,7 @@ import sqlalchemy
 from .db_session import SqlAlchemyBase
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import orm
 
 
 class User(SqlAlchemyBase, UserMixin):
@@ -17,11 +18,11 @@ class User(SqlAlchemyBase, UserMixin):
                               nullable=True)
 
     hashed_password = sqlalchemy.Column(sqlalchemy.String, nullable=True)
+    orders = orm.relationship('Order', back_populates='user')
+    favorites = orm.relationship('Favorite', back_populates='user', cascade='all, delete-orphan')
 
     def set_password(self, password):
-        """Устанавливает хеш пароля"""
         self.hashed_password = generate_password_hash(password)
 
     def check_password(self, password):
-        """Проверяет пароль"""
         return check_password_hash(self.hashed_password, password)

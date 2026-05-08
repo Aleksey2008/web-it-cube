@@ -44,6 +44,38 @@
         font-size: 2.5rem;
     }
 
+    .action-buttons {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .action-btn {
+        display: inline-block;
+        padding: 12px 30px;
+        margin: 0 10px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: transform 0.3s ease;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-3px);
+    }
+
+    .btn-favorites {
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        color: #d63031;
+        border: none;
+    }
+
+    .btn-orders {
+        background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        color: #0984e3;
+        border: none;
+    }
+
     .cards-container {
         display: flex;
         gap: 40px;
@@ -87,50 +119,17 @@
         border-top: 5px solid #2E7D32;
     }
 
+    .calendar-card {
+        border-top: 5px solid #2196F3;
+    }
+
+    .map-card {
+        border-top: 5px solid #FF9800;
+    }
+
     .icon {
         font-size: 64px;
         margin-bottom: 20px;
-    }
-
-    .cart-pentagon {
-        position: fixed;
-        top: 100px;
-        right: 30px;
-        width: 80px;
-        height: 80px;
-        background: #808080;
-        clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        z-index: 100;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        text-decoration: none;
-    }
-
-    .cart-pentagon:hover {
-        transform: scale(1.1);
-        background: #A9A9A9;
-    }
-
-    .cart-pentagon span {
-        font-size: 30px;
-    }
-
-    .cart-count {
-        position: absolute;
-        top: -5px;
-        right: -5px;
-        background: red;
-        color: white;
-        border-radius: 50%;
-        width: 25px;
-        height: 25px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
     }
 </style>
 
@@ -151,16 +150,20 @@
 <div class="star" style="top: 25%; right: 20%; animation-delay: 1.6s;">✨</div>
 <div class="star" style="top: 55%; right: 30%; animation-delay: 0.2s;">⭐</div>
 
-<!-- Корзина -->
-<a href="{{ url_for('view_cart') }}" class="cart-pentagon">
-    <span>🛒</span>
-    <span class="cart-count">{{ cart_count }}</span>
-</a>
-
 <div class="dashboard-container">
     <div class="welcome-text">
         <h1>Добро пожаловать, {{ username }}! 🌿</h1>
         <p>Выберите раздел, который вас интересует</p>
+    </div>
+
+
+    <div class="action-buttons">
+        <a href="{{ url_for('favorites') }}" class="action-btn btn-favorites">
+            ❤️ Избранное
+        </a>
+        <a href="{{ url_for('orders') }}" class="action-btn btn-orders">
+            📦 Мои заказы
+        </a>
     </div>
 
     <div class="cards-container">
@@ -169,18 +172,19 @@
             <h2>Кулинария</h2>
             <p>Вкусные рецепты, пошаговые инструкции и секреты приготовления любимых блюд</p>
         </a>
+
         <a href="{{ url_for('gardening') }}" class="choice-card gardening-card">
             <div class="icon">🌱</div>
             <h2>Садоводство</h2>
             <p>Семена, растения, советы по выращиванию и уходу за вашим садом</p>
         </a>
-        <a href="{{ url_for('map_search') }}" class="choice-card" style="border-top: 5px solid #FF9800;">
+
+        <a href="{{ url_for('map_search') }}" class="choice-card map-card">
             <div class="icon">🗺️</div>
             <h2>Поиск рядом</h2>
             <p>Найдите магазины семян, кафе и рестораны рядом с любым адресом в городе</p>
         </a>
     </div>
 </div>
-
 
 {% endblock %}

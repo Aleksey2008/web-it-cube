@@ -34,6 +34,15 @@
         background: #5a6268;
     }
 
+    .discount-banner {
+        background: linear-gradient(135deg, #ff9800, #f44336);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 25px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
     .search-section {
         margin-bottom: 30px;
     }
@@ -117,7 +126,7 @@
         border-radius: 10px;
         margin-bottom: 15px;
         background: #ffffff;
-}
+    }
 
     .product-card h3 {
         color: #2E7D32;
@@ -129,6 +138,25 @@
         font-size: 24px;
         font-weight: bold;
         margin: 15px 0;
+    }
+
+    .price.discounted {
+        color: #E53935;
+    }
+
+    .old-price {
+        text-decoration: line-through;
+        font-size: 18px;
+        color: #999;
+    }
+
+    .discount-badge {
+        background: #E53935;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 15px;
+        font-size: 12px;
+        margin-left: 10px;
     }
 
     .quantity-input {
@@ -153,45 +181,25 @@
         background: #45a049;
     }
 
-    .cart-pentagon {
-        position: fixed;
-        top: 100px;
-        right: 30px;
-        width: 80px;
-        height: 80px;
-        background: #808080;
-        clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    /* Стили для кнопки "В избранное" */
+    .favorite-btn {
+        display: inline-block;
+        background: white;
+        color: #e74c3c;
+        border: 2px solid #e74c3c;
+        padding: 8px 15px;
+        margin-top: 10px;
+        border-radius: 25px;
         cursor: pointer;
-        z-index: 100;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        font-size: 14px;
         text-decoration: none;
+        transition: all 0.3s ease;
     }
 
-    .cart-pentagon:hover {
-        transform: scale(1.1);
-        background: #A9A9A9;
-    }
-
-    .cart-pentagon span {
-        font-size: 30px;
-    }
-
-    .cart-count {
-        position: absolute;
-        top: -5px;
-        right: -5px;
-        background: red;
+    .favorite-btn:hover {
+        background: #e74c3c;
         color: white;
-        border-radius: 50%;
-        width: 25px;
-        height: 25px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
+        transform: scale(1.02);
     }
 
     .no-results {
@@ -204,11 +212,6 @@
     }
 </style>
 
-<a href="{{ url_for('view_cart') }}" class="cart-pentagon">
-    <span>🛒</span>
-    <span class="cart-count">{{ cart_count }}</span>
-</a>
-
 <div class="gardening-container">
     <div class="header">
         <a href="{{ url_for('dashboard') }}" class="back-btn">← На главную</a>
@@ -216,7 +219,12 @@
         <div style="width: 100px;"></div>
     </div>
 
-    <!-- ПОИСКОВАЯ СТРОКА -->
+    {% if discount_info and discount_info.discount > 0 %}
+    <div class="discount-banner">
+        🎉 {{ discount_info.emoji }} Акция! {{ discount_info.discount }}% скидка на <strong>{{ discount_info.name }}</strong> сегодня! 🎉
+    </div>
+    {% endif %}
+
     <div class="search-section">
         <form method="GET" action="{{ url_for('gardening') }}" class="search-form">
             <input type="text"
@@ -243,14 +251,28 @@
                 <img src="{{ url_for('static', filename='img/' + product.image) }}"
                      alt="{{ product.name }}"
                      class="product-image"
-                     onerror="this.src='https://via.placeholder.com/280x180?text={{ product.name }}'">
+                     onerror="this.style.display='none'">
                 <h3>{{ product.name }}</h3>
                 <p>{{ product.description }}</p>
+
+                {% if product.has_discount %}
+                <div class="price discounted">
+                    <span class="old-price">{{ product.original_price }} ₽</span>
+                    <span>{{ product.discounted_price }} ₽</span>
+                    <span class="discount-badge">-{{ discount_info.discount }}%</span>
+                </div>
+                {% else %}
                 <div class="price">{{ product.price }} ₽</div>
+                {% endif %}
+
                 <form method="POST" action="{{ url_for('add_to_cart', product_id=id) }}">
                     <input type="number" name="quantity" value="1" min="1" class="quantity-input">
                     <button type="submit" class="add-to-cart">В корзину</button>
                 </form>
+
+                <a href="{{ url_for('add_to_favorites', product_id=id) }}" class="favorite-btn">
+                    ❤️ В избранное
+                </a>
             </div>
             {% endfor %}
         </div>

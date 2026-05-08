@@ -184,11 +184,6 @@
     }
 </style>
 
-<a href="{{ url_for('view_cart') }}" class="cart-pentagon">
-    <span>🛒</span>
-    <span class="cart-count">{{ cart_count }}</span>
-</a>
-
 <div class="culinary-container">
     <div class="header">
         <a href="{{ url_for('dashboard') }}" class="back-btn">← На главную</a>
@@ -196,7 +191,6 @@
         <div style="width: 100px;"></div>
     </div>
 
-    <!-- ПОИСКОВАЯ СТРОКА -->
     <div class="search-section">
         <form method="GET" action="{{ url_for('culinary') }}" class="search-form">
             <input type="text"

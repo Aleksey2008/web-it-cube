@@ -8,8 +8,91 @@
           integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1"
           crossorigin="anonymous">
     <title>Кулинария и Садоводство</title>
+    <style>
+        .calendar-circle {
+            position: fixed;
+            top: 100px;
+            left: 30px;
+            width: 70px;
+            height: 70px;
+            background: #2196F3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            color: white;
+            font-size: 32px;
+            z-index: 100;
+        }
+
+        .calendar-circle:hover {
+            transform: scale(1.1);
+            background: #1976D2;
+        }
+
+        .cart-pentagon {
+            position: fixed !important;
+            top: 100px !important;
+            right: 30px !important;
+            left: auto !important;
+            width: 80px;
+            height: 80px;
+            background: #808080;
+            clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .cart-pentagon:hover {
+            transform: scale(1.1);
+            background: #A9A9A9;
+        }
+
+        .cart-pentagon span {
+            font-size: 30px;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+    </style>
 </head>
 <body>
+
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('calendar') }}" class="calendar-circle" title="Календарь садовода">
+        📅
+    </a>
+    {% endif %}
+
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('view_cart') }}" class="cart-pentagon">
+        <span>🛒</span>
+        <span class="cart-count">{{ cart_count if cart_count else 0 }}</span>
+    </a>
+    {% endif %}
+
     {% block content %}{% endblock %}
 </body>
 </html>
