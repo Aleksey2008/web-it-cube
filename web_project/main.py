@@ -570,7 +570,7 @@ def logout():
 
 def main():
     db_session.global_init("db/project.db")
-    app.run(port=5000, host='127.0.0.1', debug=True)
+    app.run(port=5000, host='0.0.0.0', debug=True)
 
 
 if __name__ == '__main__':

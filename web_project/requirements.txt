@@ -1,5 +1,9 @@
 Flask
 Flask-Login
+Flask-WTF
+WTForms
 SQLAlchemy
+sqlalchemy_serializer
 requests
 python-dotenv
+gunicorn
