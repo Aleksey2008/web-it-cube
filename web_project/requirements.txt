@@ -7,3 +7,4 @@ sqlalchemy_serializer
 requests
 python-dotenv
 gunicorn
+email-validator
