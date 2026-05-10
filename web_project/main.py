@@ -15,6 +15,9 @@ import random
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = Config.SECRET_KEY
+
+_db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "db", "project.db")
+db_session.global_init(_db_path)
 GEOCODER_API_KEY = Config.GEOCODER_API_KEY
 STATIC_MAPS_API_KEY = Config.STATIC_MAPS_API_KEY
 SEARCH_API_KEY = Config.SEARCH_API_KEY
@@ -569,7 +572,6 @@ def logout():
 
 
 def main():
-    db_session.global_init("db/project.db")
     app.run(port=5000, host='0.0.0.0', debug=True)
 
 
