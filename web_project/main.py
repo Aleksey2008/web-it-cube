@@ -117,15 +117,17 @@ def dashboard():
 @app.route('/culinary')
 @login_required
 def culinary():
-    search_query = request.args.get('search', '').strip().lower()
+    search_query = request.args.get('search', '').strip()
     cart_count = sum(session.get('cart', {}).values())
 
     db_sess = db_session.create_session()
+    all_recipes = db_sess.query(Recipe).all()
 
     if search_query:
-        recipes = db_sess.query(Recipe).filter(Recipe.name.ilike(f'%{search_query}%')).all()
+        search_lower = search_query.lower()
+        recipes = [r for r in all_recipes if search_lower in r.name.lower()]
     else:
-        recipes = db_sess.query(Recipe).all()
+        recipes = all_recipes
 
 
     recipes_dict = {}
@@ -166,16 +168,18 @@ def recipe_detail(recipe_id):
 @app.route('/gardening')
 @login_required
 def gardening():
-    search_query = request.args.get('search', '').strip().lower()
+    search_query = request.args.get('search', '').strip()
     cart_count = sum(session.get('cart', {}).values())
 
     db_sess = db_session.create_session()
     discount_info = get_discount_info()
+    all_products = db_sess.query(Product).all()
 
     if search_query:
-        products = db_sess.query(Product).filter(Product.name.ilike(f'%{search_query}%')).all()
+        search_lower = search_query.lower()
+        products = [p for p in all_products if search_lower in p.name.lower()]
     else:
-        products = db_sess.query(Product).all()
+        products = all_products
 
 
     products_with_discount = {}
